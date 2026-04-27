@@ -1,45 +1,32 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import React, {useState} from 'react';
+import {StatusBar} from 'react-native';
+import {HomeScreen} from './src/screens/HomeScreen';
+import {NameScreen} from './src/screens/NameScreen';
+import {GameScreen} from './src/screens/GameScreen';
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+type AppStep = 'home' | 'name' | 'game';
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+function App(): React.JSX.Element {
+  const [step, setStep] = useState<AppStep>('home');
+  const [playerName, setPlayerName] = useState('');
 
   return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
+    <>
+      <StatusBar barStyle="light-content" />
+      {step === 'home' && <HomeScreen onStart={() => setStep('name')} />}
+
+      {step === 'name' && (
+        <NameScreen
+          onContinue={name => {
+            setPlayerName(name);
+            setStep('game');
+          }}
+        />
+      )}
+
+      {step === 'game' && <GameScreen playerName={playerName} />}
+    </>
   );
 }
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
 
 export default App;
